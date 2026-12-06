@@ -22,13 +22,13 @@ opt-level = "s"
 [dependencies]
 defmt = { version = "1.1.0", optional = true }
 # we are requiring the unstable features of esp-hal so we minor versions can be breaking!
-esp-hal = { version = "~1.2.0", default-features = false, features = [
+esp-hal = { version = "~1.2.3", default-features = false, features = [
     "requires-unstable",
 ] }
 esp-sync = { version = "0.3.0" }
 esp-metadata-generated = { version = "0.5.0" }
 log = { version = "0.4.30", optional = true }
-hub75-framebuffer = { version = "0.12.0" }
+hub75-framebuffer = { version = "0.14.0" }
 
 static_cell = { version = "2.1.1" }
 

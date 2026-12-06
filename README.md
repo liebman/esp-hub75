@@ -101,6 +101,11 @@ boards; pick a board and it builds for the right chip automatically.
 - [`examples/gradient-tiled`](examples/gradient-tiled) - Blocking demo that
   tiles four 64x32 panels (2x2) into one 128x64 virtual canvas. Same boards
   as `gradient`.
+- [`examples/gradient-dimming`](examples/gradient-dimming) - Blocking demo
+  that draws the `gradient` pattern at a deliberately shallow 3-bit bit depth
+  (8 levels per channel) and fades the whole panel in and out with the
+  runtime `OE`-window dimming API (`BrightnessControl`), showing that dimming
+  preserves colour depth and balance. Same boards as `gradient`.
 
 **Note**: The ESP32-C5 does not support 16-bit mode, so only the latched
 example (`gradient-latched`) can be used with it.
@@ -145,13 +150,13 @@ so treat the commands below as starting points: if it persists, raise
 `trail-blank-N` or try `inter-row-blank-N`; if the display gets too dim,
 lower them.
 
-The four 16-bit examples (`gradient`, `gradient-embassy`, `gradient-quarter`,
-and `gradient-tiled`) take the same feature set on every chip, with one
-exception: `gradient-quarter` also wants the `row` layout (see the
-quarter-scan block below). `gradient-latched` is the only 8-bit example.
+The five 16-bit examples (`gradient`, `gradient-embassy`, `gradient-quarter`,
+`gradient-tiled`, and `gradient-dimming`) take the same feature set on every
+chip, with one exception: `gradient-quarter` also wants the `row` layout (see
+the quarter-scan block below). `gradient-latched` is the only 8-bit example.
 
 **16-bit direct drive** (`gradient`, `gradient-embassy`, `gradient-quarter`,
-`gradient-tiled`):
+`gradient-tiled`, `gradient-dimming`):
 
     # ESP32-S3
     cargo run-esp32s3 -F circular-dma,20mhz,iram,trail-blank-4,invert-blank,invert-oe
