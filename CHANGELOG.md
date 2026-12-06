@@ -9,6 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased] - ReleaseDate
 
+### Added
+
+* New [`examples/gradient-dimming`](examples/gradient-dimming) example: a
+  blocking 64×64 demo that draws the `gradient` pattern at a deliberately
+  shallow 3-bit BCM depth (8 levels per channel) and fades the whole panel in
+  and out with the runtime `OE`-window dimming API. It shows that dimming
+  preserves colour depth and balance where scaling the stored colours would
+  collapse the shallow gradient. Supports the same boards as `gradient`
+  (ESP32, ESP32-S3, ESP32-C6, ESP32-Trinity).
+
+### Changed
+
+* Bumped `hub75-framebuffer` to `0.14.0`, which provides the runtime
+  brightness/dimming API (`BrightnessControl`, `set_brightness`,
+  `set_oe_window`, etc.) used by the new example.
+* Bumped `esp-hal` to `1.2.3` (from `1.2.0`) in the library and every example.
+  This includes the fix for the Xtensa `.rwtext` linker error (`dangerous
+  relocation: l32r: literal placed after use`) present in esp-hal 1.2.1 and
+  1.2.2.
+
 ## [0.17.0] - 2026-09-14
 
 ### ⚠️ Breaking

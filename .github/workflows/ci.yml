@@ -139,7 +139,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        example: [gradient, gradient-embassy, gradient-latched, gradient-quarter, gradient-tiled]
+        example: [gradient, gradient-embassy, gradient-latched, gradient-quarter, gradient-tiled, gradient-dimming]
     steps:
       - uses: actions/checkout@v4
 
