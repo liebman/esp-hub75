@@ -197,14 +197,16 @@ where
         // same source, `out_total_eof` (the DMA finished the descriptor
         // chain):
         //
-        // - Linear: every chain ends with `suc_eof` + `NULL` next, so `out_total_eof`
-        //   fires at every segment-group boundary and runs the BCM loop.
-        // - Circular: the free-running ring carries no `suc_eof` and never ends, so
-        //   `out_total_eof` never fires in steady state. A swap arms the boundary
-        //   detector by relinking the second-to-last ring descriptor to the spare
-        //   boundary descriptor (`suc_eof` + `NULL` next) — from the DMA's point of
-        //   view that is a normal end-of-transfer, so `out_total_eof` fires exactly at
-        //   the armed pass boundary.
+        // - Linear: every chain ends with `suc_eof` + `NULL` next, so
+        //   `out_total_eof` fires at every segment-group boundary and runs the
+        //   BCM loop.
+        // - Circular: the free-running ring carries no `suc_eof` and never
+        //   ends, so `out_total_eof` never fires in steady state. A swap arms
+        //   the boundary detector by relinking the second-to-last ring
+        //   descriptor to the spare boundary descriptor (`suc_eof` + `NULL`
+        //   next) — from the DMA's point of view that is a normal
+        //   end-of-transfer, so `out_total_eof` fires exactly at the armed pass
+        //   boundary.
         //
         // `out_total_eof` means the DMA has handed the last word to the I2S
         // FIFO, which still has to drain and shift out before `state.tx_idle`

@@ -171,8 +171,9 @@ fn main() -> ! {
                 latch: peripherals.GPIO2.degrade(),
             };
             let pwm_pin = peripherals.GPIO27;
-            // NOTE: the ESP32's I2S0 does not support true 8-bit parallel output (it
-            // drops every odd byte), so the 8-bit latched framebuffer must use I2S1.
+            // NOTE: the ESP32's I2S0 does not support true 8-bit parallel
+            // output (it drops every odd byte), so the 8-bit
+            // latched framebuffer must use I2S1.
             let hub75_peripheral = peripherals.I2S1;
             let hub75_dma = peripherals.DMA_I2S1;
         }
@@ -232,12 +233,11 @@ fn main() -> ! {
             compile_error!(
                 "no board selected; enable exactly one of: `esp32`, `esp32s3`, `esp32c6`, `esp32c5`"
             );
-
         }
     }
 
-    // latch hardware can adjust display brightness via pwm, for the exampe we just
-    // turn it full on.
+    // latch hardware can adjust display brightness via pwm, for the exampe we
+    // just turn it full on.
     let _oe_pwm = Output::new(pwm_pin, Level::High, OutputConfig::default());
 
     let hub75 = Hub75::new(

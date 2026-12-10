@@ -123,9 +123,9 @@ where
         // configuration consumes `parl_io_dev.tx`):
         //
         // - Linear mode: the `TxEof` source runs the BCM loop.
-        // - Circular mode: the ring carries no `suc_eof`, so nothing fires until a swap
-        //   arms the pass-boundary detector; the source stays enabled for the driver's
-        //   lifetime.
+        // - Circular mode: the ring carries no `suc_eof`, so nothing fires
+        //   until a swap arms the pass-boundary detector; the source stays
+        //   enabled for the driver's lifetime.
         parl_io_dev.set_interrupt_handler(crate::isr::handler_with_priority(
             crate::isr::isr,
             config.interrupt_priority,

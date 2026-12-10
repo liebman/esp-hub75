@@ -130,19 +130,20 @@ impl SegmentCache {
         );
         self.count = count;
         self.segments_per_group = spg;
-        for i in 0..count {
+        for (i, slot) in self.segments.iter_mut().take(count).enumerate() {
             let segment = fb.bcm_segment(i);
             debug_assert!(
                 !segment.ptr.is_null(),
                 "segment {i} returned a null pointer"
             );
-            self.segments[i] = segment;
+            *slot = segment;
         }
 
-        // Precompute the descriptor counts the ISR needs, from the framebuffer's
-        // compile-time BCM sequence, via the same helper `dma_descriptor_count`
-        // uses. Groups never straddle a period, so a group's count repeats every
-        // period and is indexed as `group % groups_per_period`.
+        // Precompute the descriptor counts the ISR needs, from the
+        // framebuffer's compile-time BCM sequence, via the same helper
+        // `dma_descriptor_count` uses. Groups never straddle a period,
+        // so a group's count repeats every period and is indexed as
+        // `group % groups_per_period`.
         let groups_per_period = FB::BCM_SEQUENCE_LEN / FB::BCM_SEGMENTS_PER_GROUP;
         assert!(
             groups_per_period <= MAX_GROUPS_PER_PERIOD,

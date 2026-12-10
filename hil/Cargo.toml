@@ -3,7 +3,7 @@ name = "hil"
 description = "On-target hardware-in-the-loop tests for esp-hub75 (embedded-test + probe-rs)"
 version = "0.0.0"
 edition = "2024"
-rust-version = "1.95"
+rust-version = "1.100"
 publish = false
 license = "MIT OR Apache-2.0"
 
@@ -67,23 +67,30 @@ harness = false # embedded-test brings its own harness
 # A normal dependency rather than a dev-dependency: `src/lib.rs` uses
 # `#[embedded_test::setup]`. `xtensa-semihosting` is added by the Xtensa chip
 # features below.
-embedded-test = { version = "0.7.2", default-features = false, features = [
+# Superseded pin, kept (commented, do not delete).
+# embedded-test = { version = "0.7.2", default-features = false, features = ["panic-handler", "semihosting"] }
+embedded-test = { version = "0.7.3", default-features = false, features = [
   "panic-handler",
   "semihosting",
 ] }
 
 # `defmt` is always in the graph so that `-Tdefmt.x` links; `src/lib.rs`
 # installs a null logger for it unless the `defmt` feature below is enabled.
-defmt = "1.1.0"
-defmt-rtt = { version = "1.3.0", optional = true }
+# defmt = "1.1.0"
+defmt = "1.2.0"
+# defmt-rtt = { version = "1.3.0", optional = true }
+defmt-rtt = { version = "1.3.1", optional = true }
 
-esp-bootloader-esp-idf = { version = "0.5.0" }
-esp-hal = { version = "1.2.0", features = ["unstable"] }
+# esp-bootloader-esp-idf = { version = "0.5.0" }
+esp-bootloader-esp-idf = { version = "0.7.0" }
+# esp-hal = { version = "1.2.0", features = ["unstable"] }
+esp-hal = { version = "1.3.0", features = ["unstable"] }
 esp-hub75 = { path = "..", default-features = false }
 static_cell = { version = "2.1.1" }
 
 [build-dependencies]
-esp-metadata-generated = { version = "0.5.0", features = ["build-script"] }
+# esp-metadata-generated = { version = "0.5.0", features = ["build-script"] }
+esp-metadata-generated = { version = "0.7.0", features = ["build-script"] }
 
 [features]
 default = ["bus16"]

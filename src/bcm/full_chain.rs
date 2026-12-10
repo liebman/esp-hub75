@@ -82,10 +82,11 @@ impl BcmBuf {
         // Circular wraps the last descriptor back to the head and leaves every
         // descriptor without `suc_eof`; full-chain terminates (`suc_eof` +
         // `NULL` next). See the module docs.
-        let (last_next, last_suc_eof) = cfg_select! {
-            feature = "circular-dma" => (self.descriptors.as_mut_ptr(), false),
-            _ => (core::ptr::null_mut(), true),
-        };
+        let (last_next, last_suc_eof) =
+            cfg_select! {
+                feature = "circular-dma" => (self.descriptors.as_mut_ptr(), false),
+                _ => (core::ptr::null_mut(), true),
+            };
 
         super::fill_descriptor_chain(
             &mut self.descriptors[..total_descs],
@@ -246,15 +247,15 @@ pub(crate) fn apply_delta(descriptors: *mut DmaDescriptor, descriptor_count: usi
     // array that outlives everything. The DMA engine may be reading
     // descriptor fields while we rewrite the `buffer` pointers here;
     // that race is fine:
-    //  1. Each `buffer` field is a naturally aligned 32-bit pointer; aligned 32-bit
-    //     stores are atomic with respect to the DMA bus master, so DMA never sees a
-    //     half-written pointer.
-    //  2. The delta is applied while the DMA is stopped: a circular chain ends on
-    //     the spare boundary descriptor (`suc_eof` + `NULL` next), and a full-chain
-    //     transfer ends on its own `suc_eof` + `NULL` next, so the engine has
-    //     halted before this runs and the transfer is only restarted after this
-    //     rewrite, from the head. The rewritten pointers therefore take effect
-    //     deterministically before the engine fetches anything.
+    //  1. Each `buffer` field is a naturally aligned 32-bit pointer; aligned
+    //     32-bit stores are atomic with respect to the DMA bus master, so DMA
+    //     never sees a half-written pointer.
+    //  2. The delta is applied while the DMA is stopped: a circular chain ends
+    //     on the spare boundary descriptor (`suc_eof` + `NULL` next), and a
+    //     full-chain transfer ends on its own `suc_eof` + `NULL` next, so the
+    //     engine has halted before this runs and the transfer is only restarted
+    //     after this rewrite, from the head. The rewritten pointers therefore
+    //     take effect deterministically before the engine fetches anything.
     //  3. The delta stays valid because all plane data lives in one contiguous
     //     framebuffer allocation and old and new framebuffers have identical
     //     layout.
