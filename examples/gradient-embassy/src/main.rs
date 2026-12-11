@@ -237,7 +237,7 @@ async fn main(spawner: Spawner) {
     let timg0 = TimerGroup::new(peripherals.TIMG0);
 
     info!("init embassy");
-    esp_rtos::start(timg0.timer0, peripherals.FROM_CPU_INTR0);
+    esp_rtos::start(timg0.timer0);
 
     info!("init framebuffers");
     let fb0 = mk_static!(FBType, FBType::new());

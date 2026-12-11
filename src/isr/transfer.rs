@@ -25,17 +25,20 @@ use crate::framebuffer::WordSize;
 // to the active-mode [`BcmBuf`].
 cfg_select! {
     hub75_use_i2s_parallel => {
-        use esp_hal::i2s::parallel::{I2sParallel, I2sParallelTransfer};
+        use esp_hal::i2s::parallel::I2sParallel;
+        use esp_hal::i2s::parallel::I2sParallelTransfer;
         pub(crate) type TxDriver = I2sParallel<'static, Blocking>;
         pub(crate) type TxXfer<B> = I2sParallelTransfer<'static, B, Blocking>;
     }
     hub75_use_parl_io => {
-        use esp_hal::parl_io::{ParlIoTx, ParlIoTxTransfer};
+        use esp_hal::parl_io::ParlIoTx;
+        use esp_hal::parl_io::ParlIoTxTransfer;
         pub(crate) type TxDriver = ParlIoTx<'static, Blocking>;
         pub(crate) type TxXfer<B> = ParlIoTxTransfer<'static, B, Blocking>;
     }
     hub75_use_lcd_cam => {
-        use esp_hal::lcd_cam::lcd::i8080::{I8080, I8080Transfer};
+        use esp_hal::lcd_cam::lcd::i8080::I8080;
+        use esp_hal::lcd_cam::lcd::i8080::I8080Transfer;
 
         pub(crate) type TxDriver = I8080<'static, Blocking>;
         pub(crate) type TxXfer<B> = I8080Transfer<'static, B, Blocking>;
@@ -190,21 +193,17 @@ impl Transfer {
         };
 
         let xfer_result = cfg_select! {
-            hub75_use_i2s_parallel => {
-                tx.send(buf)
-                    .map_err(|(err, tx, buf)| (Hub75Error::Dma(err), tx, buf))
+            hub75_use_i2s_parallel => tx
+                .send(buf)
+                .map_err(|(err, tx, buf)| (Hub75Error::Dma(err), tx, buf)),
+            hub75_use_parl_io => tx
+                .write(transfer_len, buf)
+                .map_err(|(err, tx, buf)| (Hub75Error::ParlIo(err), tx, buf)),
+            hub75_use_lcd_cam => match self.word_size {
+                WordSize::Eight => tx.send(Command::<u8>::None, 0, buf),
+                WordSize::Sixteen => tx.send(Command::<u16>::None, 0, buf),
             }
-            hub75_use_parl_io => {
-                tx.write(transfer_len, buf)
-                    .map_err(|(err, tx, buf)| (Hub75Error::ParlIo(err), tx, buf))
-            }
-            hub75_use_lcd_cam => {
-                match self.word_size {
-                    WordSize::Eight => tx.send(Command::<u8>::None, 0, buf),
-                    WordSize::Sixteen => tx.send(Command::<u16>::None, 0, buf),
-                }
-                .map_err(|(err, tx, buf)| (Hub75Error::Dma(err), tx, buf))
-            }
+            .map_err(|(err, tx, buf)| (Hub75Error::Dma(err), tx, buf)),
             _ => {
                 unreachable!()
             }

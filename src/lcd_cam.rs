@@ -98,14 +98,15 @@ where
         // the first transfer starts; the source stays enabled for the
         // driver's lifetime.
         //
-        // - Linear: every chain ends with `suc_eof` + `NULL` next, so `lcd_trans_done`
-        //   fires at every segment-group boundary and runs the BCM loop.
-        // - Circular: the ring carries no `suc_eof`, so nothing fires in steady state.
-        //   A swap relinks the second-to-last ring descriptor to the spare boundary
-        //   descriptor (`suc_eof` + `NULL` next) — from the LCD_CAM's point of view
-        //   that is a normal end-of-transfer (identical to linear mode), so
-        //   `lcd_trans_done` fires at the armed pass boundary and the ISR consumes and
-        //   restarts the transfer.
+        // - Linear: every chain ends with `suc_eof` + `NULL` next, so
+        //   `lcd_trans_done` fires at every segment-group boundary and runs the
+        //   BCM loop.
+        // - Circular: the ring carries no `suc_eof`, so nothing fires in steady
+        //   state. A swap relinks the second-to-last ring descriptor to the
+        //   spare boundary descriptor (`suc_eof` + `NULL` next) — from the
+        //   LCD_CAM's point of view that is a normal end-of-transfer (identical
+        //   to linear mode), so `lcd_trans_done` fires at the armed pass
+        //   boundary and the ISR consumes and restarts the transfer.
         lcd_cam_dev.set_interrupt_handler(crate::isr::handler_with_priority(
             crate::isr::isr,
             config.interrupt_priority,

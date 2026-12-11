@@ -11,7 +11,6 @@
 //! difference) and `bcm::linear` (the default group-based chain, which owns the
 //! segment cache).
 
-use esp_hal::dma::BurstConfig;
 use esp_hal::dma::DmaDescriptor;
 use esp_hal::dma::DmaTxBuffer;
 use esp_hal::dma::EmptyBuf;
@@ -74,7 +73,17 @@ pub(super) fn make_preparation(descriptors: &mut [DmaDescriptor]) -> Preparation
     let mut empty = EmptyBuf;
     let mut prep: Preparation = empty.prepare();
     prep.start = descriptors.as_mut_ptr();
-    prep.burst_transfer = BurstConfig::default();
+    // esp-hal 1.3.0 replaced `burst_transfer: BurstConfig` with
+    // `burst_align: Option<BurstSize>`, which states the alignment a buffer
+    // guarantees instead of the burst mode the channel should use (the burst
+    // itself now comes from the channel's `DmaConfig`). `None` means "no
+    // alignment guarantee", which is the 1.3.0 equivalent of the previous
+    // `BurstConfig::default()` (internal-memory burst disabled): the
+    // descriptors point at arbitrary `BcmSegment` slices, and the DMA engine
+    // clamps its burst to what the buffer promises. The external-memory
+    // (PSRAM) burst sizes are irrelevant here because the framebuffer is
+    // asserted to live in internal RAM.
+    prep.burst_align = None;
     prep.check_owner = Some(false);
     prep.auto_write_back = false;
     prep

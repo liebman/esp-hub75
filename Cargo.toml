@@ -9,7 +9,7 @@ edition = "2024"
 version = "0.18.0"
 authors = ["liebman <liebman@zod.com>"]
 license = "MIT OR Apache-2.0"
-rust-version = "1.95"
+rust-version = "1.100"
 
 [profile.dev]
 debug = true    # Symbols are nice and they don't increase the size on Flash
@@ -22,18 +22,29 @@ opt-level = "s"
 [dependencies]
 defmt = { version = "1.1.0", optional = true }
 # we are requiring the unstable features of esp-hal so we minor versions can be breaking!
-esp-hal = { version = "~1.2.3", default-features = false, features = [
+# Superseded pin, kept (commented, do not delete): `~1.2.0` was the pinned-window
+# used to develop against esp-hal `main` from another project.
+# esp-hal = { version = "~1.2.0", default-features = false, features = [
+#     "requires-unstable",
+# ] }
+esp-hal = { version = "~1.3.0", default-features = false, features = [
     "requires-unstable",
 ] }
-esp-sync = { version = "0.3.0" }
-esp-metadata-generated = { version = "0.5.0" }
+# Superseded pins, kept (commented, do not delete): esp-hal 1.3.0 itself depends
+# on esp-sync 0.4 and esp-metadata-generated 0.7, and the driver shares
+# `NonReentrantMutex` and the `memory_range!` / `Chip` macros with it.
+# esp-sync = { version = "0.3.0" }
+esp-sync = { version = "0.4.0" }
+# esp-metadata-generated = { version = "0.5.0" }
+esp-metadata-generated = { version = "0.7.0" }
 log = { version = "0.4.30", optional = true }
 hub75-framebuffer = { version = "0.14.0" }
 
 static_cell = { version = "2.1.1" }
 
 [build-dependencies]
-esp-metadata-generated = { version = "0.5.0", features = ["build-script"] }
+# esp-metadata-generated = { version = "0.5.0", features = ["build-script"] }
+esp-metadata-generated = { version = "0.7.0", features = ["build-script"] }
 
 [features]
 default = []

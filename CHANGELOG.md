@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased] - ReleaseDate
 
+### Changed
+
+* bump `esp-hal` to `1.3.0`
+* bump rust version to `1.100`
+
 ## [0.18.0] - 2026-12-06
 
 ### Added
