@@ -57,6 +57,7 @@ use esp_hub75::framebuffer::compute_rows;
 use heapless::String;
 #[cfg(feature = "log")]
 use log::info;
+use static_cell::StaticCell;
 
 esp_bootloader_esp_idf::esp_app_desc!();
 
@@ -73,15 +74,6 @@ compile_error!(
     "multiple board features enabled; enable exactly one of: `esp32`, `esp32s3`, `esp32c6`, \
      `esp32c5`"
 );
-
-macro_rules! mk_static {
-    ($t:ty,$val:expr) => {{
-        static STATIC_CELL: static_cell::StaticCell<$t> = static_cell::StaticCell::new();
-        #[deny(unused_attributes)]
-        let x = STATIC_CELL.uninit().write($val);
-        x
-    }};
-}
 
 const ROWS: usize = 64;
 const COLS: usize = 64;
@@ -144,8 +136,10 @@ fn main() -> ! {
     info!("FB size: {}", core::mem::size_of::<FBType>());
 
     info!("init framebuffers");
-    let fb0 = mk_static!(FBType, FBType::new());
-    let fb1 = mk_static!(FBType, FBType::new());
+    static FB0: StaticCell<FBType> = StaticCell::new();
+    static FB1: StaticCell<FBType> = StaticCell::new();
+    let fb0 = FBType::init_in_place(FB0.uninit());
+    let fb1 = FBType::init_in_place(FB1.uninit());
 
     info!("fb0: {:?}", fb0);
     info!("fb1: {:?}", fb1);
