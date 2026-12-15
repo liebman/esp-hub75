@@ -66,6 +66,7 @@ use esp_hub75::framebuffer::tiling::RemappedFrameBuffer;
 use heapless::String;
 #[cfg(feature = "log")]
 use log::info;
+use static_cell::StaticCell;
 
 esp_bootloader_esp_idf::esp_app_desc!();
 
@@ -81,15 +82,6 @@ compile_error!(
     "multiple board features enabled; enable exactly one of: `esp32`, `esp32s3`, `esp32c6`, \
      `esp32-trinity`"
 );
-
-macro_rules! mk_static {
-    ($t:ty,$val:expr) => {{
-        static STATIC_CELL: static_cell::StaticCell<$t> = static_cell::StaticCell::new();
-        #[deny(unused_attributes)]
-        let x = STATIC_CELL.uninit().write($val);
-        x
-    }};
-}
 
 // --- Panel geometry ---
 // Each physical panel is 64×32; four of them are tiled in a 2×2 grid.
@@ -180,8 +172,10 @@ fn main() -> ! {
     info!("FB (DisplayFB) size: {}", core::mem::size_of::<DisplayFB>());
 
     info!("init framebuffers (tiled)");
-    let fb0 = mk_static!(DisplayFB, DisplayFB::new());
-    let fb1 = mk_static!(DisplayFB, DisplayFB::new());
+    static FB0: StaticCell<DisplayFB> = StaticCell::new();
+    static FB1: StaticCell<DisplayFB> = StaticCell::new();
+    let fb0 = DisplayFB::init_in_place(FB0.uninit());
+    let fb1 = DisplayFB::init_in_place(FB1.uninit());
 
     info!("fb0: {:?}", fb0);
     info!("fb1: {:?}", fb1);
